@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Danse – EPS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f3f4f8;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --accent:#4f46e5;
+      --radius:14px;
+      --glass: rgba(255,255,255,0.7);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+      background:linear-gradient(180deg,#f6f7fb 0%, #eef2ff 100%);
+      color:#111827;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    header{
+      position:relative;
+      padding:48px 20px;
+      text-align:center;
+      color:white;
+      background-image: url('https://tse3.mm.bing.net/th/id/OIP.2ioFMVU7sQtsiZce9tbjIgHaE8?rs=1&pid=ImgDetMain&o=7&rm=3');
+      background-size:cover;
+      background-position:center;
+      border-bottom-left-radius:18px;
+      border-bottom-right-radius:18px;
+      margin-bottom:6px;
+      box-shadow: inset 0 0 0 9999px rgba(2,6,23,0.28);
+    }
+    header h1{font-size:28px;margin:0 0 8px;font-weight:600;letter-spacing:0.2px}
+
+    .header-desc{
+      margin:18px auto 12px;
+      color:rgba(2,6,23,0.78);
+      max-width:980px;
+      text-align:center;
+      font-size:15px;
+      padding:0 16px;
+    }
+
+    .toolbar{
+      max-width:1100px;margin:18px auto;display:flex;gap:12px;align-items:center;padding:0 16px;
+      flex-wrap:wrap;
+    }
+    .filters{display:flex;gap:10px;flex-wrap:wrap}
+    .filter-btn{
+      background:var(--card);
+      border:1px solid rgba(15,23,42,0.06);
+      padding:8px 14px;border-radius:999px;
+      cursor:pointer;font-weight:600;color:#0f172a;
+      box-shadow:0 6px 20px rgba(15,23,42,0.04);transition:all .18s ease;
+    }
+    .filter-btn.active{background:var(--accent);color:white;box-shadow:0 12px 30px rgba(79,70,229,0.18)}
+    .search{margin-left:auto;display:flex;gap:8px;align-items:center}
+    .search input{width:260px;max-width:45vw;padding:8px 12px;border-radius:12px;border:1px solid #e6e9ef;background:white}
+
+    .container{max-width:1100px;margin:10px auto 56px;padding:0 16px}
+    .grid{
+      display:grid;
+      justify-content:center;
+      grid-template-columns:repeat(auto-fill, 300px);
+      gap:20px;
+    }
+
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,0.95), var(--card));
+      border-radius:12px;overflow:hidden;border:1px solid rgba(15,23,42,0.06);
+      box-shadow:0 8px 28px rgba(2,6,23,0.06);transition:transform .18s ease,box-shadow .18s ease;
+      display:flex;flex-direction:column;height:100%;
+      width:300px;
+    }
+    .card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(2,6,23,0.12)}
+    .thumb{width:100%;height:180px;object-fit:cover;background:#eee;display:block}
+    .card-body{padding:16px;flex:1;display:flex;flex-direction:column}
+    .meta{font-weight:700;color:#0f172a;margin-bottom:6px;font-size:15px}
+    .idea{color:var(--muted);font-size:14px;margin-bottom:10px}
+    .desc{flex:1;color:#374151;font-size:14px;line-height:1.35}
+    .links{margin-top:12px;display:flex;gap:10px;align-items:center}
+    .yt{display:inline-block;padding:8px 12px;border-radius:10px;background:#fff;border:1px solid #eee;text-decoration:none;font-weight:700;color:#d32f2f}
+    .tag{margin-left:auto;font-size:12px;padding:6px 10px;border-radius:999px;background:rgba(79,70,229,0.08);color:var(--accent);font-weight:700}
+    .deleteBtn{margin-left:auto;padding:4px 8px;background:#f44336;color:white;font-size:12px;border:none;border-radius:6px;cursor:pointer;}
+
+    footer{text-align:center;color:var(--muted);padding:28px 16px}
+
+    @media (max-width:980px){
+      .grid{grid-template-columns:repeat(auto-fill, 280px);justify-content:center}
+      .card{width:280px}
+    }
+    @media (max-width:640px){
+      header{padding:28px 12px}
+      .search input{width:160px}
+      .grid{grid-template-columns:repeat(auto-fill, 100%);justify-content:center}
+      .card{width:100%}
+    }
+
+    /* Modal */
+    .modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:10}
+    .modal-content{background:white;padding:20px;border-radius:12px;max-width:400px;width:90%;display:flex;flex-direction:column;gap:8px}
+    .modal input,.modal select,.modal textarea{width:100%;padding:6px;border-radius:6px;border:1px solid #ccc;font-size:14px}
+    #addPieceBtn{background:var(--accent);color:white;font-weight:600;cursor:pointer;border:none;padding:8px 14px;border-radius:999px;box-shadow:0 6px 20px rgba(79,70,229,0.1);transition:all .18s ease}
+    #addPieceBtn:hover{box-shadow:0 12px 30px rgba(79,70,229,0.2)}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Danse - EPS</h1>
+</header>
+
+<div class="header-desc">
+  <p>Cliquer sur une notion pour filtrer les exemples. Chaque carte = <strong>Chorégraphe – Titre – idée forte</strong> + description + lien vidéo.</p>
+</div>
+
+<div class="toolbar">
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all">Toutes</button>
+    <button class="filter-btn" data-filter="espace">Espace</button>
+    <button class="filter-btn" data-filter="temps">Temps</button>
+    <button class="filter-btn" data-filter="relation">Relation</button>
+    <button class="filter-btn" data-filter="energie">Énergie</button>
+    <button class="filter-btn" data-filter="composition">Procédés de composition</button>
+    <button class="filter-btn" data-filter="idees">Quelques idées</button>
+  </div>
+
+  <div class="search">
+    <input id="q" type="search" placeholder="Recherche (chorégraphe, titre, mot-clé)..." />
+    <button id="download" class="filter-btn" title="Télécharger la page">Télécharger</button>
+    <button id="addPieceBtn" title="Ajouter une pièce">Ajouter une pièce</button>
+  </div>
+</div>
+
+<main class="container">
+  <div id="count" style="color:var(--muted);margin-bottom:8px"></div>
+  <div class="grid" id="cards"></div>
+</main>
+
+<footer>
+  <div>Les vidéos et images affichées sur cette page sont des contenus publics accessibles via leurs plateformes respectives (YouTube, sites web d’images) et ne sont pas hébergés localement. Cette page sert uniquement à un usage pédagogique et ne stocke ni ne diffuse ces contenus — HUGEDET Florian.</div>
+</footer>
+
+<!-- Modal Form -->
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <h3>Ajouter une pièce</h3>
+    <select id="cat" required>
+      <option value="" disabled selected>Choisir une catégorie</option>
+      <option value="espace">Espace</option>
+      <option value="temps">Temps</option>
+      <option value="relation">Relation</option>
+      <option value="energie">Énergie</option>
+      <option value="composition">Procédés de composition</option>
+      <option value="idees">Quelques idées</option>
+    </select>
+    <input id="choregr" placeholder="Chorégraphe">
+    <input id="title" placeholder="Titre">
+    <input id="idea" placeholder="Idée forte">
+    <textarea id="desc" placeholder="Description"></textarea>
+    <input id="yt" placeholder="Lien YouTube">
+    <input id="img" placeholder="Lien image">
+    <div style="display:flex;gap:10px;margin-top:10px;">
+      <button id="savePiece">Enregistrer</button>
+      <button id="closeModal" style="background:#ccc;color:#111">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Toutes les pièces initiales (basePieces)
+  const basePieces = [
+    
+// ESPACE
+  
+  {
+    cat: 'espace',
+    choregr: 'Angelin Preljocaj',
+    title: 'Gravité',
+    idea: 'Jouer sur la hauteur',
+    desc: 'Travail sur les niveaux, portés et variations verticales.',
+    yt: 'https://www.youtube.com/watch?v=8Z3F0uUROf0',
+    img: 'https://th.bing.com/th/id/OIP.-QsCn-QCyevWtGxI4v3BLAHaGq?o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3'
+  },
+  {
+    cat: 'espace',
+    choregr: 'Damien Jalet',
+    title: 'Les Médusés',
+    idea: 'Initier les mouvements par la tête',
+    desc: 'Rotations, spirales et initiation haute du mouvement qui envahit le corps.',
+    yt: 'https://www.youtube.com/watch?v=qg3I6TegQH4',
+    img: 'https://media.paperblog.fr/i/628/6284853/meduses-louvre-parcours-choregraphique-damien-L-p4DCEn.jpeg'
+  },
+  {
+    cat: 'espace',
+    choregr: 'Damien Jalet & Elenco Ceprodac',
+    title: 'Omphalos',
+    idea: 'Mise en scène et costumes',
+    desc: 'Pièce où l’image scénique, les masques et les costumes créent un univers sculptural.',
+    yt: 'https://www.youtube.com/watch?v=XCv2i3vhYos',
+    img: 'https://th.bing.com/th/id/OIP.IigC6Zyr-p1sWb5eHtCsiAHaEs?o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3'
+  },
+  {
+    cat: 'espace',
+    choregr: 'Sadeck Berrabah Waff',
+    title: 'Tetris',
+    idea: 'Synchronisation géométrique',
+    desc: 'Écriture collective où la précision spatiale de chacun façonne l’ensemble.',
+    yt: 'https://www.youtube.com/watch?v=XCdsIkQqAmE&t=1s',
+    img: 'https://tse4.mm.bing.net/th/id/OIP.AA3Hqm45JLVtZplhyGw8wQHaE8?rs=1&pid=ImgDetMain&o=7&rm=3'
+  },
+  {
+    cat: 'espace',
+    choregr: 'Kate Jablonski – Beyond Words Dance Co.',
+    title: 'In This Shirt',
+    idea: 'Vivre des pauses à différentes hauteurs',
+    desc: 'Travail sur les arrêts suspendus, variations de niveaux et maintien des lignes.',
+    yt: 'https://www.youtube.com/watch?v=sEKZj-H7qa8',
+    img: 'https://i.pinimg.com/236x/a7/77/8f/a7778f4898527f180d730cfc01626538--choreography-ideas-dance-workouts.jpg'
+  },
+  {
+    cat: 'espace',
+    choregr: 'Angelin Preljocaj',
+    title: 'La Fresque',
+    idea: 'Composer des tableaux',
+    desc: 'Utilisation de l’espace pour figurer des images vivantes, comme des peintures animées.',
+    yt: 'https://www.youtube.com/watch?v=D-qPag__IA0',
+    img: 'https://tse2.mm.bing.net/th/id/OIP.zOKQh9kSMbs_AtxXwZg-pwHaE-?rs=1&pid=ImgDetMain&o=7&rm=3'
+  },
+
+  // TEMPS
+  {
+    cat: 'temps',
+    choregr: 'Anne Teresa de Keersmaeker',
+    title: 'Quatuor n°4',
+    idea: 'Jouer sur la vitesse',
+    desc: 'Recherche sur tempo, accélérations et précision rythmique (inspiré par Bartók).',
+    yt: 'https://www.youtube.com/watch?v=ZThM3dRp7mI&list=PLmIhpRIbvAtwkPJlQZ1n9wZCV7fWS_ln2&index=3',
+    img: 'https://www.paris-art.com/wp-content/uploads/2018/04/Anne-Teresa-De-Keersmaeker-18-Opera-Garnier-05b-Quatuor-n-4.jpg'
+  },
+  {
+    cat: 'temps',
+    choregr: 'Kader Attou – Compagnie Accrorap',
+    title: 'The Roots',
+    idea: 'Utilisation du ralenti',
+    desc: 'Jeu de contrastes temporels, ralentis et suspensions caractéristiques du style d’Attou.',
+    yt: 'https://www.youtube.com/watch?v=eyziox0u7pU',
+    img: 'https://tse3.mm.bing.net/th/id/OIP.YKWhQ1lWC6ruxE4GS2qZMwHaE8?rs=1&pid=ImgDetMain&o=7&rm=3'
+  },
+  {
+    cat: 'temps',
+    choregr: 'Ohad Naharin',
+    title: 'Sadeh21',
+    idea: 'Utilisation des contrastes temporels',
+    desc: 'Le mouvement commence lentement, explose, ralentit à nouveau. Parfois un groupe lent en contraste avec un danseur rapide.',
+    yt: 'https://www.youtube.com/watch?v=XjWhXeWchhM',
+    img: 'https://tse2.mm.bing.net/th/id/OIP.Q0Cj-r6Xgv77ujGAtyVSWgHaE8?rs=1&pid=ImgDetMain&o=7&rm=3'
+  },
+  {
+    cat: 'temps',
+    choregr: 'Jiří Kylián',
+    title: 'Falling Angels',
+    idea: 'Pulsations régulières et tempo strict',
+    desc: 'Travail sur un rythme percussif répétitif créant une temporalité très cadrée.',
+    yt: 'https://www.youtube.com/watch?v=BQ2fE-k-gX0',
+    img: 'https://www.maramarietta.com/wp-content/uploads/2020/03/18-jiri-kylian-fallen-angel-ballet-lyon.jpg'
+  },
+
+  // RELATION
+  {
+    cat: 'relation',
+    choregr: 'Sidi Larbi Cherkaoui',
+    title: 'Faun',
+    idea: 'Relation à l’autre',
+    desc: 'Contacts, imitation, écho du mouvement.',
+    yt: 'https://www.youtube.com/watch?v=sJH80BUJbH0',
+    img: 'https://www.gtg.ch/wp-content/uploads/2022/05/FAUN_c_Nicha-Rodboon_1440x670.jpg'
+  },
+  {
+    cat: 'relation',
+    choregr: 'Sharon Fridman',
+    title: 'Caída Libre / Free Fall',
+    idea: 'Donner son poids à l’autre',
+    desc: 'Transferts d’appui, chutes contrôlées et travail de confiance.',
+    yt: 'https://www.youtube.com/watch?v=UDNQ34C40YA',
+    img: 'https://tse4.mm.bing.net/th/id/OIP.M5iXmDrfAa6u-FEH0Is5zQHaE8?rs=1&pid=ImgDetMain&o=7&rm=3'
+  },
+  {
+    cat: 'relation',
+    choregr: 'Crystal Pite',
+    title: 'The Tempest Replica',
+    idea: 'Manipulation du corps de l’autre',
+    desc: 'Guider ou être guidé, contacts contrôlés, construction d’images à deux.',
+    yt: 'https://www.youtube.com/watch?v=160_fRFWzlU',
+    img: 'https://tse4.mm.bing.net/th/id/OIP.RkOrFIOsECmMuXZmyVqEkwHaE7?rs=1&pid=ImgDetMain&o=7&rm=3'
+  },
+
+  // ÉNERGIE
+  {
+    cat: 'energie',
+    choregr: 'Angelin Preljocaj',
+    title: 'Requiem(s)',
+    idea: 'Jouer sur l’énergie',
+    desc: 'Contrastes entre lenteur habitée et poussées d’énergie.',
+    yt: 'https://www.youtube.com/watch?v=t4Sk_XFf74Y',
+    img: 'https://tse2.mm.bing.net/th/id/OIP.KBP7i5rxhSLi8abGP17hbwHaE8?rs=1&pid=ImgDetMain&o=7&rm=3'
+  },
+
+{
+    cat: 'energie',
+    choregr: 'Angelin Preljocaj',
+    title: 'HAKA',
+    idea: 'Musique du corps',
+    desc: 'Exploration rituelle et puissance collective, travail sur le corps comme instrument musical.',
+    yt: 'https://www.youtube.com/watch?v=PxL-vdNnMkw',
+    img: 'https://tse2.mm.bing.net/th/id/OIP.UerAxgNwAN6qjR1Pj41nzAHaD0?rs=1&pid=ImgDetMain&o=7&rm=3'
+  },
+
+  {
+    cat: 'energie',
+    choregr: 'Maguy Marin',
+    title: 'May B',
+    idea: 'Utiliser l’énergie avec des mouvements simples',
+    desc: 'Gestes simples mais percutants, travail sur le poids.',
+    yt: 'https://www.youtube.com/watch?v=71wZJLRAYz0',
+    img: 'https://th.bing.com/th/id/OIP.jESK5zLmWxy-OIx8sIMrwgHaE8?o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3'
+  },
+  {
+    cat: 'energie',
+    choregr: 'Josette Baïz – Groupe Grenade',
+    title: 'Baobabs',
+    idea: 'Créer une atmosphère angoissante',
+    desc: 'Énergie pulsée, tension collective, ambiance dense.',
+    yt: 'https://www.youtube.com/watch?v=9u78uUxJeAE',
+    img: 'https://tse3.mm.bing.net/th/id/OIP.7PDNW_TdndPCpmqxuOp_dAHaE8?rs=1&pid=ImgDetMain&o=7&rm=3'
+  },
+  {
+    cat: 'energie',
+    choregr: 'Hofesh Shechter',
+    title: 'Political Mother',
+    idea: 'Contrastes d’énergie',
+    desc: 'Ruptures, explosivité, passages très calmes.',
+    yt: 'https://www.youtube.com/watch?v=NbztFrI_zj4',
+    img: 'https://tse3.mm.bing.net/th/id/OIP.2ioFMVU7sQtsiZce9tbjIgHaE8?rs=1&pid=ImgDetMain&o=7&rm=3'
+  },
+
+
+{
+    cat: 'energie',
+    choregr: 'Jabbawockeez',
+    title: 'Robot remains',
+    idea: 'Contraction et relachements musculaires',
+    desc: 'Succession de cycles contraction relachements musculaires permettant de proposer une gestuelle symbolisant la robotique.',
+    yt: 'https://www.youtube.com/watch?v=8SicfKsKh3o&t=1s',
+    img: 'https://i.ytimg.com/vi/m82RV8djPJQ/maxresdefault.jpg?sqp=-oaymwEmCIAKENAF8quKqQMa8AEB-AH-DoACuAiKAgwIABABGE0gUyhlMA8=&amp;rs=AOn4CLCMp_LWvJZqS6slwcaWF1jVAX8-XA'
+  },
+
+
+  // PROCÉDÉS DE COMPOSITION
+  {
+    cat: 'composition',
+    choregr: '',
+    title: 'Unisson',
+    idea: 'Synchronisation complète des gestuelles',
+    desc: "Peut donner une impression d’union ou de conformité.",
+    yt: 'https://www.youtube.com/watch?v=601sdWsTRBQ',
+    img: 'https://static01.nyt.com/images/2013/11/10/arts/10GUIDE6/10GUIDE6-videoSixteenByNine1050.jpg'
+  },
+  {
+    cat: 'composition',
+    choregr: '',
+    title: 'Transposition',
+    idea: "Mouvement à l'unisson mais à des hauteurs différentes",
+    desc: 'Contraste entre groupes ou danseurs (petit/grand, haut/bas).',
+    yt: 'https://www.youtube.com/watch?v=lD7SBgLvjqY',
+    img: 'https://tse1.mm.bing.net/th/id/OIP.lRlP1tFnjqVCMINnxlbFBwHaF7?rs=1&pid=ImgDetMain&o=7&rm=3'
+  },
+  {
+    cat: 'composition',
+    choregr: '',
+    title: 'Canon',
+    idea: "Répétition d'une gestuelle avec un temps de décalage régulier",
+    desc: 'Procédé donnant une impression de distance ou d’indifférence.',
+    yt: 'https://www.youtube.com/watch?v=aKEa0S8oRSo',
+    img: 'https://th.bing.com/th/id/OIP.UEO2xxtR8wIC8sMZfhjFwgHaEK?o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3'
+  },
+  {
+    cat: 'composition',
+    choregr: '',
+    title: 'Contre-point',
+    idea: "Un danseur propose une gestuelle différente du reste du groupe",
+    desc: 'Met en valeur le contraste et l’individualité.',
+    yt: 'https://www.youtube.com/watch?v=f1QDFUGj5d4',
+    img: 'https://tse3.mm.bing.net/th/id/OIP.YKWhQ1lWC6ruxE4GS2qZMwHaE8?rs=1&pid=ImgDetMain&o=7&rm=3'
+  },
+  {
+    cat: 'composition',
+    choregr: 'de 02:43 à 02:50',
+    title: 'Lâcher-rattraper',
+    idea: "Sortir d'un unisson pour le retrouver",
+    desc: 'Met en avant une singularité au sein du groupe.',
+    yt: 'https://www.youtube.com/watch?v=7v6tY_u-Mls',
+    img: 'https://tse2.mm.bing.net/th/id/OIP.Mx6M7coWbtitFJ72CAxamwHaEX?rs=1&pid=ImgDetMain&o=7&rm=3'
+  },
+  {
+    cat: 'composition',
+    choregr: '',
+    title: 'Répétition',
+    idea: 'Répéter un geste ou une phrase dansée',
+    desc: 'Renforce une idée, introduit une forme d’insistance ou de monotonie.',
+    yt: 'https://www.youtube.com/watch?v=hOTiboxO_Xk',
+    img: 'https://tse3.mm.bing.net/th/id/OIP.YKWhQ1lWC6ruxE4GS2qZMwHaE8?rs=1&pid=ImgDetMain&o=7&rm=3'
+  },
+  {
+    cat: 'composition',
+    choregr: '',
+    title: 'Accumulation (de mouvements)',
+    idea: "Répétition d'une gestuelle avec un ou plusieurs mouvements ajoutés",
+    desc: 'Procédé accentuant une idée, parfois jusqu’à l’obsession.',
+    yt: 'https://www.youtube.com/watch?v=7v6tY_u-Mls',
+    img: 'https://tse2.mm.bing.net/th/id/OIP.Mx6M7coWbtitFJ72CAxamwHaEX?rs=1&pid=ImgDetMain&o=7&rm=3'
+  },
+  {
+    cat: 'composition',
+    choregr: 'De 00:13 à 00:30',
+    title: 'Accumulation (de danseurs)',
+    idea: 'Ajout progressif de danseurs à une même gestuelle',
+    desc: 'Fait monter la tension ou l’intensité collective.',
+    yt: 'https://www.youtube.com/watch?v=1l2CBkDl5V4',
+    img: 'https://th.bing.com/th/id/OIP.tJMIdjLv2XYMRt_jVSJYNQHaEK?w=309&h=180&c=7&r=0&o=7&dpr=2.2&pid=1.7&rm=3'
+  },
+
+{
+  cat: 'idees',
+  choregr: '',
+  title: 'Portés',
+  idea: 'Idées de portés variés',
+  desc: 'Quelques idées de portés pour ajouter une dimension aérienne à votre chorégraphie.',
+  yt: 'https://www.youtube.com/watch?v=7_73xrAuQ9E',
+  img: 'https://tse4.mm.bing.net/th/id/OIP.Xj90Hu075QDD6zQ-Yw_NnwAAAA?rs=1&pid=ImgDetMain&o=7&rm=3'
+},
+{
+  cat: 'idees',
+  choregr: '',
+  title: 'Descente au sol',
+  idea: 'Variations pour passer du debout au sol',
+  desc: 'Quelques idées de descente au sol pour favoriser vos liaisons debout-sol.',
+  yt: 'https://www.youtube.com/watch?v=HXVZjVnDym4&list=PLF4YN9KyqmhNfLOEZOTDQ9TKPmHUNsz6k',
+  img: 'https://tse3.mm.bing.net/th/id/OIP.7lHE0Aan3_TRdnQBPg2PAAHaFa?rs=1&pid=ImgDetMain&o=7&rm=3'
+},
+{
+  cat: 'idees',
+  choregr: '',
+  title: 'Tours',
+  idea: 'Variations pour tourner',
+  desc: 'Quelques idées pour tourner.',
+  yt: 'https://www.youtube.com/watch?v=DrWLexyZk3A&list=PLF4YN9KyqmhNfLOEZOTDQ9TKPmHUNsz6k&index=2',
+  img: 'https://th.bing.com/th/id/OIP.x9fPzM70AHOE9wY3al7dsAHaE8?o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3'
+}
+
+ ];
+
+  const storedPieces = JSON.parse(localStorage.getItem('pieces') || '[]');
+  const pieces = [...basePieces, ...storedPieces.map(p=>({...p, manual:true}))];
+
+  const cardsEl = document.getElementById('cards');
+  const countEl = document.getElementById('count');
+  const q = document.getElementById('q');
+
+  function escapeHtml(s){ return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+  function render(list){
+    cardsEl.innerHTML = '';
+    if(!list.length){
+      countEl.textContent = '0 pièces';
+      cardsEl.innerHTML = '<div style="grid-column:1/-1;color:var(--muted)">Aucun résultat.</div>';
+      return;
+    }
+    countEl.textContent = list.length + ' pièce(s)';
+    list.forEach((p,i)=>{
+      const card = document.createElement('article');
+      card.className = 'card ' + p.cat;
+      let deleteBtnHtml = '';
+      if(p.manual) deleteBtnHtml = `<button class="deleteBtn" data-index="${i}">Supprimer</button>`;
+      card.innerHTML = `
+        <img class="thumb" src="${p.img}" alt="${escapeHtml(p.choregr)} – ${escapeHtml(p.title)}" loading="lazy" onerror="this.style.opacity=0.6">
+        <div class="card-body">
+          <div class="meta">${escapeHtml(p.choregr)} – <em>${escapeHtml(p.title)}</em></div>
+          <div class="idea">${escapeHtml(p.idea)}</div>
+          <div class="desc">${escapeHtml(p.desc)}</div>
+          <div class="links">
+            <a class="yt" href="${p.yt}" target="_blank" rel="noopener">Voir la vidéo</a>
+            <div class="tag">${p.cat.toUpperCase()}</div>
+            ${deleteBtnHtml}
+          </div>
+        </div>
+      `;
+      cardsEl.appendChild(card);
+    });
+    // Delete manual pieces
+    document.querySelectorAll('.deleteBtn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const idx = parseInt(btn.dataset.index);
+        if(confirm('Supprimer cette pièce ?')){
+          pieces.splice(idx,1);
+          localStorage.setItem('pieces', JSON.stringify(pieces.filter(p=>p.manual)));
+          render(pieces);
+        }
+      });
+    });
+  }
+
+  function filterByQuery(list, term){
+    if(!term || !term.trim()) return list;
+    const t = term.toLowerCase();
+    return list.filter(p => (p.choregr + p.title + p.idea + p.desc).toLowerCase().includes(t));
+  }
+
+  render(pieces);
+
+  document.querySelectorAll('.filter-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.getAttribute('data-filter');
+      if(f === 'all') render(filterByQuery(pieces, q.value));
+      else render(filterByQuery(pieces.filter(p=>p.cat===f), q.value));
+    });
+  });
+
+  q.addEventListener('input', ()=>{
+    const active = document.querySelector('.filter-btn.active');
+    const cat = active ? active.getAttribute('data-filter') : 'all';
+    if(cat === 'all') render(filterByQuery(pieces, q.value));
+    else render(filterByQuery(pieces.filter(p=>p.cat===cat), q.value));
+  });
+
+  document.getElementById('download').addEventListener('click', ()=>{
+    const blob = new Blob([document.documentElement.outerHTML], {type:'text/html;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'referentiel_danse_eps.html'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  });
+
+  // Modal logic
+  const modal = document.getElementById('modal');
+  const addPieceBtn = document.getElementById('addPieceBtn');
+  const closeModal = document.getElementById('closeModal');
+  const savePiece = document.getElementById('savePiece');
+
+  addPieceBtn.addEventListener('click', ()=> modal.style.display='flex');
+  closeModal.addEventListener('click', ()=> modal.style.display='none');
+
+  savePiece.addEventListener('click', ()=>{
+    const piece = {
+      manual:true,
+      cat: document.getElementById('cat').value,
+      choregr: document.getElementById('choregr').value,
+      title: document.getElementById('title').value,
+      idea: document.getElementById('idea').value,
+      desc: document.getElementById('desc').value,
+      yt: document.getElementById('yt').value,
+      img: document.getElementById('img').value
+    };
+    if(!piece.cat || !piece.title){ alert('Catégorie et titre sont obligatoires'); return; }
+    pieces.push(piece);
+    const stored = JSON.parse(localStorage.getItem('pieces') || '[]');
+    stored.push(piece);
+    localStorage.setItem('pieces', JSON.stringify(stored));
+    render(pieces);
+    modal.style.display='none';
+    ['cat','choregr','title','idea','desc','yt','img'].forEach(id=>document.getElementById(id).value='');
+  });
+
+  modal.addEventListener('click', e=>{
+    if(e.target===modal) modal.style.display='none';
+  });
+</script>
+</body>
+</html>
